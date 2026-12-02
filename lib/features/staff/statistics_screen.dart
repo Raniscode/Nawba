@@ -382,7 +382,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   enabled: true,
                   touchTooltipData: BarTouchTooltipData(
                     getTooltipColor: (_) => AppColors.navy,
-                    tooltipRoundedRadius: 8,
+                    tooltipBorderRadius: BorderRadius.circular(8),
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
                       final hour = (8 + group.x).toString().padLeft(2, '0');
                       final count = rod.toY.toInt();

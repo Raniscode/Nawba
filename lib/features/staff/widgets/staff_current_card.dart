@@ -29,7 +29,7 @@ class StaffCurrentCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const StatusChip(
-                label: '● En consultation',
+                '● En consultation',
                 tone: 'teal',
               ),
               Row(
@@ -136,7 +136,7 @@ class StaffCurrentCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           PrimaryButton(
-            label: 'PATIENT SUIVANT',
+            'PATIENT SUIVANT',
             icon: Icons.arrow_forward,
             onPressed: () {
               final msg = context.read<StaffQueueService>().callNext();

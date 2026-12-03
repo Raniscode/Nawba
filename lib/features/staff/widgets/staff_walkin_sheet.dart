@@ -122,7 +122,7 @@ class _StaffWalkInSheetState extends State<StaffWalkInSheet> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const StatusChip(label: 'Direct', tone: 'blue'),
+                const StatusChip('Direct', tone: 'blue'),
                 const Spacer(),
                 InkWell(
                   borderRadius: BorderRadius.circular(16),
@@ -596,7 +596,7 @@ class _StaffWalkInSheetState extends State<StaffWalkInSheet> {
             ),
             const SizedBox(height: 16),
             PrimaryButton(
-              label: 'Imprimer le ticket $nextTicket',
+              'Imprimer le ticket $nextTicket',
               icon: Icons.print_outlined,
               onPressed: _canSubmit ? _submit : null,
             ),

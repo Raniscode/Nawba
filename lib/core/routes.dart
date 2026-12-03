@@ -1,4 +1,3 @@
-
 class Routes {
   static const login = '/login';
   static const otp = '/otp';
@@ -9,4 +8,3 @@ class Routes {
   static const profile = '/profile';
   static const staff = '/staff';
 }
-

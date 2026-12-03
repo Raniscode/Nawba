@@ -1,5 +1,26 @@
 import 'clinic.dart';
 
+/// Sort orders offered by the filter sheet.
+enum ClinicSort {
+  nearest('Plus proche'),
+  leastWait('Moins d\'attente'),
+  topRated('Mieux noté');
+
+  const ClinicSort(this.label);
+  final String label;
+}
+
+/// Values chosen in the filter sheet.
+class ClinicFilter {
+  const ClinicFilter({this.openNow = false, this.sort = ClinicSort.nearest});
+
+  final bool openNow;
+  final ClinicSort sort;
+
+  /// True when it differs from the default (drives the indicator dot).
+  bool get isActive => openNow || sort != ClinicSort.nearest;
+}
+
 /// Pure search / filter helpers for the clinics list.
 class ClinicQuery {
   ClinicQuery._();
@@ -38,15 +59,26 @@ class ClinicQuery {
     List<Clinic> clinics, {
     String query = '',
     String chip = allCategories,
+    ClinicFilter filter = const ClinicFilter(),
   }) {
     final q = normalize(query);
-    return clinics.where((c) {
+    final result = clinics.where((c) {
       final matchesText =
           q.isEmpty ||
           normalize(c.name).contains(q) ||
           normalize(c.specialty).contains(q);
       final matchesChip = chip == allCategories || c.category == chip;
-      return matchesText && matchesChip;
+      final matchesOpen = !filter.openNow || !c.isPaused;
+      return matchesText && matchesChip && matchesOpen;
     }).toList();
+    switch (filter.sort) {
+      case ClinicSort.nearest:
+        result.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+      case ClinicSort.leastWait:
+        result.sort((a, b) => a.waiting.compareTo(b.waiting));
+      case ClinicSort.topRated:
+        result.sort((a, b) => b.rating.compareTo(a.rating));
+    }
+    return result;
   }
 }

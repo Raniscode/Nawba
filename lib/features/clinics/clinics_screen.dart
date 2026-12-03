@@ -8,6 +8,7 @@ import 'clinic.dart';
 import 'clinic_mock.dart';
 import 'clinic_query.dart';
 import 'widgets/clinic_card.dart';
+import 'widgets/clinic_filter_sheet.dart';
 
 /// Clinics tab (Stitch frame 3): search, category chips, QR card, list.
 class ClinicsScreen extends StatefulWidget {
@@ -24,6 +25,7 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
   final _searchController = TextEditingController();
   String query = '';
   String chip = ClinicQuery.allCategories;
+  ClinicFilter filter = const ClinicFilter();
 
   @override
   void dispose() {
@@ -31,15 +33,25 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
     super.dispose();
   }
 
-  List<Clinic> get _visibleClinics =>
-      ClinicQuery.filter(ClinicMock.all, query: query, chip: chip);
+  List<Clinic> get _visibleClinics => ClinicQuery.filter(
+    ClinicMock.all,
+    query: query,
+    chip: chip,
+    filter: filter,
+  );
 
   void _reset() {
     _searchController.clear();
     setState(() {
       query = '';
       chip = ClinicQuery.allCategories;
+      filter = const ClinicFilter();
     });
+  }
+
+  Future<void> _openFilter() async {
+    final result = await showClinicFilterSheet(context, filter);
+    if (result != null && mounted) setState(() => filter = result);
   }
 
   @override
@@ -119,18 +131,23 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
         SizedBox(
           width: 52,
           height: 52,
-          child: IconButton.filled(
-            tooltip: 'Filtrer',
-            onPressed: () {},
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.surface,
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.border),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+          child: Badge(
+            isLabelVisible: filter.isActive,
+            smallSize: 10,
+            backgroundColor: AppColors.orangeBtn,
+            child: IconButton.filled(
+              tooltip: 'Filtrer',
+              onPressed: _openFilter,
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.surface,
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
+              icon: const Icon(Icons.tune),
             ),
-            icon: const Icon(Icons.tune),
           ),
         ),
       ],

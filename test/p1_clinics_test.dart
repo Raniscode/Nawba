@@ -23,6 +23,7 @@ Finder get _cards => find.byType(ClinicCard);
 
 void main() {
   detailTests();
+  filterAndQrTests();
   group('ClinicQuery (pure)', () {
     test('normalize strips accents and case', () {
       expect(ClinicQuery.normalize(' Pédiatrie '), 'pediatrie');
@@ -139,6 +140,94 @@ void detailTests() {
       const Offset(0, -900),
     );
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}
+
+void filterAndQrTests() {
+  test('ClinicQuery: openNow hides paused, leastWait sorts by waiting', () {
+    final open = ClinicQuery.filter(
+      ClinicMock.all,
+      filter: const ClinicFilter(openNow: true),
+    );
+    expect(open.any((c) => c.isPaused), isFalse);
+    expect(open, hasLength(3));
+
+    final sorted = ClinicQuery.filter(
+      ClinicMock.all,
+      filter: const ClinicFilter(sort: ClinicSort.leastWait),
+    );
+    expect(sorted.first.name, 'Laboratoire El Amel');
+    expect(sorted.last.name, 'Cabinet Dr Meziane');
+  });
+
+  testWidgets('filter sheet hides paused clinic, keeps values, shows dot', (
+    tester,
+  ) async {
+    await _openHome(tester);
+    expect(find.byType(Badge), findsWidgets);
+    final badgeBefore = tester.widget<Badge>(find.byType(Badge).first);
+    expect(badgeBefore.isLabelVisible, isFalse);
+
+    await tester.tap(find.byTooltip('Filtrer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filtrer'), findsWidgets);
+    await tester.tap(find.byType(Switch));
+    await tester.pump();
+    await tester.tap(find.text('Appliquer'));
+    await tester.pumpAndSettle();
+
+    expect(_cards, findsNWidgets(3));
+    expect(find.text('Cabinet Dr Meziane'), findsNothing);
+    expect(
+      tester.widget<Badge>(find.byType(Badge).first).isLabelVisible,
+      isTrue,
+    );
+
+    await tester.tap(find.byTooltip('Filtrer'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+  });
+
+  testWidgets('QR: Scanner -> Simuler -> Benali detail; back goes to clinics', (
+    tester,
+  ) async {
+    await _openHome(tester);
+    await tester.tap(find.text('Scanner'));
+    await tester.pumpAndSettle();
+    expect(find.text('Placez le QR code du cabinet dans le cadre'), findsOne);
+
+    await tester.tap(find.text('Simuler le scan'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Simuler le scan'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ClinicDetailScreen), findsOneWidget);
+    expect(find.text('Cabinet Dr Benali'), findsWidgets);
+
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ClinicDetailScreen), findsNothing);
+    expect(
+      find.text('Placez le QR code du cabinet dans le cadre'),
+      findsNothing,
+    );
+    expect(_cards, findsNWidgets(4));
+  });
+
+  testWidgets('leaving the QR screen while scanning throws nothing', (
+    tester,
+  ) async {
+    await _openHome(tester);
+    await tester.tap(find.text('Scanner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simuler le scan'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byTooltip('Fermer'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
     expect(tester.takeException(), isNull);
   });
 }

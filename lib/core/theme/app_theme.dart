@@ -79,7 +79,6 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           shape: controlShape,
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(

@@ -95,6 +95,12 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
             onChanged: (value) => setState(() => query = value),
             decoration: InputDecoration(
               hintText: 'Médecin, spécialité ou lab',
+              hintStyle: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.muted,
+              ),
+              hintMaxLines: 1,
+              prefixIconConstraints: const BoxConstraints(minWidth: 40),
               prefixIcon: const Icon(Icons.search, color: AppColors.muted),
               suffixIcon: query.isEmpty
                   ? null
@@ -192,6 +198,7 @@ class _LocationRow extends StatelessWidget {
         Icon(Icons.near_me, size: 18, color: AppColors.primary),
         SizedBox(width: 6),
         Flexible(
+          flex: 3,
           child: Text(
             'Alger Centre',
             maxLines: 1,
@@ -205,7 +212,6 @@ class _LocationRow extends StatelessWidget {
         ),
         Icon(Icons.expand_more, size: 18, color: AppColors.navy),
         SizedBox(width: 8),
-        Spacer(),
         Icon(Icons.circle, size: 8, color: AppColors.teal),
         SizedBox(width: 6),
         Flexible(

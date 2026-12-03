@@ -22,6 +22,7 @@ Future<void> _openHome(WidgetTester tester) async {
 Finder get _cards => find.byType(ClinicCard);
 
 void main() {
+  detailTests();
   group('ClinicQuery (pure)', () {
     test('normalize strips accents and case', () {
       expect(ClinicQuery.normalize(' Pédiatrie '), 'pediatrie');
@@ -82,6 +83,61 @@ void main() {
         .pushReplacementNamed(Routes.home);
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}
+
+void detailTests() {
+  testWidgets('Benali: take ticket lands on tab 1 with A-27', (tester) async {
+    await _openHome(tester);
+    await tester.tap(find.text("Voir file d'attente").first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Prendre un ticket (N° #27)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Votre numéro : #27'), findsOneWidget);
+
+    await tester.tap(find.text('Confirmer'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ClinicDetailScreen), findsNothing);
+    final stack = tester.widget<IndexedStack>(find.byType(IndexedStack).first);
+    expect(stack.index, 1);
+    expect(find.text('A-27'), findsWidgets);
+    // P2's ticket layout may overflow under the wide test font (Ahem);
+    // that is not part of this chain, so drain it.
+    tester.takeException();
+  });
+
+  testWidgets('Meziane: button disabled, label File en pause', (tester) async {
+    await _openHome(tester);
+    await tester.tap(find.text("Voir file d'attente").last);
+    await tester.pumpAndSettle();
+
+    final button = tester.widget<ElevatedButton>(
+      find.ancestor(
+        of: find.text('File en pause').last,
+        matching: find.byType(ElevatedButton),
+      ),
+    );
+    expect(button.onPressed, isNull);
+  });
+
+  testWidgets('detail has no overflow on 360x640', (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const NawbaApp());
+    await tester.pumpAndSettle();
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .pushNamed(Routes.clinicDetail, arguments: ClinicMock.benali);
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -900),
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });

@@ -40,11 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
       digits.length == 9 || digits.length == 10;
 
   void _sendCode() {
-    Navigator.pushNamed(
-      context,
-      Routes.otp,
-      arguments: _phoneController.text,
-    );
+    Navigator.pushNamed(context, Routes.otp, arguments: _phoneController.text);
   }
 
   @override
@@ -164,8 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const InfoBanner(
                 icon: Icons.family_restroom,
                 title: 'Pour vous ou vos proches',
-                body:
-                    'Prenez un ticket pour un enfant ou un parent avec le même numéro.',
+                body: 'Prenez un ticket pour un enfant ou un parent avec le même numéro.',
                 tone: 'teal',
               ),
               const SizedBox(height: 20),

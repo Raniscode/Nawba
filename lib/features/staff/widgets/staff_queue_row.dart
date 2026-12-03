@@ -260,7 +260,7 @@ class StaffQueueRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                StatusChip(label: statusLabel, tone: statusTone),
+                StatusChip(statusLabel, tone: statusTone),
               ],
             ),
             const SizedBox(height: 10),

@@ -107,7 +107,7 @@ class _QueueDashboardScreenState extends State<QueueDashboardScreen> {
                 ),
                 const SizedBox(width: 8),
                 StatusChip(
-                  label: '${service.waitingCount}',
+                  '${service.waitingCount}',
                   tone: 'blue',
                 ),
                 const Spacer(),
@@ -254,7 +254,7 @@ class _QueueDashboardScreenState extends State<QueueDashboardScreen> {
                     ),
                   ),
                   StatusChip(
-                    label: '● $statusLabel',
+                    '● $statusLabel',
                     tone: statusTone,
                   ),
                 ],

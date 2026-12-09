@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/state/app_state.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/app_top_bar.dart';
-import '../../../core/widgets/primary_button.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_top_bar.dart';
+import '../../../../core/widgets/primary_button.dart';
+import '../../../home/logic/navigation_cubit.dart';
+import '../ticket_l10n_ext.dart';
 
 class TicketEmptyState extends StatelessWidget {
   const TicketEmptyState({super.key});
@@ -16,10 +17,10 @@ class TicketEmptyState extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppTopBar('Mon Ticket'),
+            AppTopBar(context.myTicketTitle),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsetsDirectional.all(24),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -37,20 +38,20 @@ class TicketEmptyState extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Text(
-                      'Aucun ticket actif',
+                    Text(
+                      context.noActiveTicket,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
                         color: AppColors.navy,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Choisissez un cabinet pour prendre votre ticket',
+                    Text(
+                      context.noActiveTicketSub,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 14,
                         color: AppColors.muted,
                         height: 1.4,
@@ -58,8 +59,9 @@ class TicketEmptyState extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     PrimaryButton(
-                      'Voir les cabinets',
-                      onPressed: () => context.read<AppState>().setTab(0),
+                      context.browseClinicsBtn,
+                      onPressed: () =>
+                          context.read<NavigationCubit>().setTab(0),
                     ),
                   ],
                 ),

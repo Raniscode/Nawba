@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/soft_card.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/soft_card.dart';
+import '../ticket_l10n_ext.dart';
 
 class TicketTravelCard extends StatelessWidget {
   final int travelMinutes;
@@ -20,7 +21,7 @@ class TicketTravelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SoftCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsetsDirectional.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -40,10 +41,10 @@ class TicketTravelCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Estimez le temps de trajet',
-                  style: TextStyle(
+                  context.estimateTravelTitle,
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
@@ -61,7 +62,7 @@ class TicketTravelCard extends StatelessWidget {
                 onTap: onDecrement,
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
                 child: Text(
                   '$travelMinutes min',
                   style: const TextStyle(
@@ -71,16 +72,16 @@ class TicketTravelCard extends StatelessWidget {
                   ),
                 ),
               ),
-              _StepperCircleButton(
-                icon: Icons.add_rounded,
-                onTap: onIncrement,
-              ),
+              _StepperCircleButton(icon: Icons.add_rounded, onTap: onIncrement),
             ],
           ),
           const SizedBox(height: 14),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
             decoration: BoxDecoration(
               color: AppColors.tealSoft,
               borderRadius: BorderRadius.circular(12),
@@ -95,7 +96,7 @@ class TicketTravelCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Départ conseillé $leaveAt',
+                  context.recommendedLeaveAt(leaveAt),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -115,10 +116,7 @@ class _StepperCircleButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
 
-  const _StepperCircleButton({
-    required this.icon,
-    required this.onTap,
-  });
+  const _StepperCircleButton({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

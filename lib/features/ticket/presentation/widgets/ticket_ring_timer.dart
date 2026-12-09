@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../ticket_l10n_ext.dart';
 
 class RingPainter extends CustomPainter {
-  final double progress; // 1.0 = full, 0.0 = empty
+  final double progress;
 
   RingPainter(this.progress);
 
@@ -20,7 +21,7 @@ class RingPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..color = AppColors.amber;
     c.drawArc(r, 0, 6.2832, false, bg);
-    c.drawArc(r, -1.5708, 6.2832 * progress, false, fg);
+    c.drawArc(r, -1.5708, 6.2832 * progress.clamp(0.0, 1.0), false, fg);
   }
 
   @override
@@ -52,9 +53,9 @@ class TicketRingTimer extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              const Text(
-                'Temps restant',
-                style: TextStyle(
+              Text(
+                context.timeRemainingLabel,
+                style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
                   color: AppColors.muted,

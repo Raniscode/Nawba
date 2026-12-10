@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class TicketToastBanner extends StatelessWidget {
   final String message;
@@ -17,8 +17,11 @@ class TicketToastBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      margin: const EdgeInsetsDirectional.only(bottom: 14),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 14,
+        vertical: 12,
+      ),
       decoration: BoxDecoration(
         color: AppColors.navy,
         borderRadius: BorderRadius.circular(16),
@@ -29,7 +32,7 @@ class TicketToastBanner extends StatelessWidget {
           Container(
             width: 30,
             height: 30,
-            margin: const EdgeInsets.only(top: 2),
+            margin: const EdgeInsetsDirectional.only(top: 2),
             decoration: const BoxDecoration(
               color: AppColors.orangeBtn,
               shape: BoxShape.circle,

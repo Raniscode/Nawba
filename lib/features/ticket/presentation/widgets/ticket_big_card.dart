@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/soft_card.dart';
-import '../ticket_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/soft_card.dart';
+import '../../data/models/active_ticket.dart';
+import '../ticket_l10n_ext.dart';
 
 class TicketBigCard extends StatelessWidget {
   final ActiveTicket ticket;
 
-  const TicketBigCard({
-    super.key,
-    required this.ticket,
-  });
+  const TicketBigCard({super.key, required this.ticket});
 
   @override
   Widget build(BuildContext context) {
@@ -19,12 +17,12 @@ class TicketBigCard extends StatelessWidget {
         : 0.0;
 
     return SoftCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsetsDirectional.all(20),
       child: Column(
         children: [
-          const Text(
-            'VOTRE TICKET',
-            style: TextStyle(
+          Text(
+            context.yourTicketUpper,
+            style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.1,
@@ -44,13 +42,16 @@ class TicketBigCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 12,
+              vertical: 6,
+            ),
             decoration: BoxDecoration(
               color: AppColors.softBlue,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              'Actuellement en salle de soins : A-${ticket.nowServing}',
+              context.nowServingLabel(ticket.nowServing),
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -63,7 +64,10 @@ class TicketBigCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Nawba : ${ticket.position} sur ${ticket.totalInQueue}',
+                context.queuePositionLabel(
+                  ticket.position,
+                  ticket.totalInQueue,
+                ),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -71,7 +75,7 @@ class TicketBigCard extends StatelessWidget {
                 ),
               ),
               Text(
-                'Reste ${ticket.remainingPatients} patients',
+                context.remainingPatientsLabel(ticket.remainingPatients),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -87,7 +91,9 @@ class TicketBigCard extends StatelessWidget {
               value: progress,
               minHeight: 8,
               backgroundColor: AppColors.softBlue,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.primary,
+              ),
             ),
           ),
           const Padding(
@@ -105,7 +111,7 @@ class TicketBigCard extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  "Temps d'attente estimé : environ ${ticket.etaMinutes} min",
+                  context.estimatedWaitLabel(ticket.etaMinutes),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,

@@ -1,0 +1,229 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Nawba",
+  "navClinics": "Cliniques",
+  "navMyTicket": "Mon ticket",
+  "navHistory": "Historique",
+  "profileTooltip": "Mon profil",
+  "backTooltip": "Retour",
+  "closeTooltip": "Fermer",
+  "networkBadge": "Réseau Médical Algérie",
+  "heroHeadline": "Ne perdez plus votre temps en salle d'attente",
+  "heroSubtitle": "Prenez votre ticket à distance et suivez la file en temps réel.",
+  "quickLoginTitle": "Connexion rapide",
+  "secureLabel": "Sécurisé",
+  "phoneLabel": "Numéro de téléphone portable",
+  "phoneHint": "0550 12 34 56",
+  "getCodeBtn": "Recevoir le code",
+  "smsNote": "Un code à 6 chiffres vous sera envoyé par SMS. Aucun mot de passe à retenir.",
+  "familyTitle": "Pour vous ou vos proches",
+  "familyBody": "Prenez un ticket pour un enfant ou un parent avec le même numéro.",
+  "clinicsCountFooter": "Plus de 140 cabinets & cliniques connectés aujourd'hui",
+  "staffAccessBtn": "Accès Secrétariat",
+  "otpTitle": "Code de vérification",
+  "otpSentTo": "Nous avons envoyé un code à\n{phone}",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNumberBtn": "Modifier le numéro",
+  "resendCodeBtn": "Renvoyer un nouveau code par SMS",
+  "resendIn": "Renvoyer dans 0:{seconds}",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "codeResent": "Nouveau code envoyé",
+  "confirmContinueBtn": "Confirmer et continuer",
+  "smsProblem": "Problème de réception SMS ? ",
+  "smsProblemAction": "Demandez un appel vocal automatique",
+  "voiceCallSnack": "Un appel vocal automatique va vous être passé.",
+  "eraseLabel": "Effacer",
+  "clinicsTitle": "Cliniques",
+  "locationLabel": "Alger Centre",
+  "activeClinics": "{count} cabinets actifs",
+  "@activeClinics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHint": "Médecin, spécialité ou lab",
+  "filterTooltip": "Filtrer",
+  "clearTooltip": "Effacer",
+  "qrCardTitle": "Sur place au guichet ?",
+  "qrCardBody": "Scannez le QR pour entrer en file",
+  "scanQrBtn": "Scanner",
+  "categoryAll": "Tous",
+  "categoryPediatrics": "Pédiatrie",
+  "categoryCardiology": "Cardiologie",
+  "categoryLab": "Laboratoire",
+  "categoryImaging": "Imagerie",
+  "emptyClinicsTitle": "Aucun cabinet trouvé",
+  "emptyClinicsBody": "Essayez un autre mot-clé ou une autre spécialité.",
+  "resetSearchBtn": "Réinitialiser la recherche",
+  "syncFooter": "Flux synchronisé • Réseau 3G/4G optimisé",
+  "waitingCount": "{count} en attente",
+  "@waitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "etaLabel": "{eta} estimé",
+  "@etaLabel": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedLabel": "mis à jour {ago}",
+  "@updatedLabel": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "viewQueueBtn": "Voir file d'attente",
+  "openNow": "Ouvert",
+  "paused": "En pause",
+  "loadErrorRetry": "Réessayer",
+  "loadErrorTitle": "Impossible de charger les cabinets",
+  "offlineCacheBanner": "Hors-ligne : cabinets affichés depuis le cache",
+  "loadingClinics": "Chargement des cabinets…",
+  "filterTitle": "Filtrer",
+  "openNowFilter": "Ouvert maintenant",
+  "sortByLabel": "Trier par",
+  "sortNearest": "Plus proche",
+  "sortLeastWait": "Moins d'attente",
+  "sortTopRated": "Mieux noté",
+  "applyBtn": "Appliquer",
+  "resetBtn": "Réinitialiser",
+  "counterOpen": "Guichet Ouvert",
+  "queuePaused": "File en pause",
+  "shareTooltip": "Partager",
+  "bookmarkTooltip": "Enregistrer",
+  "bookmarkSaved": "Cabinet ajouté aux favoris",
+  "callTooltip": "Appeler",
+  "openMapsHint": "Ouvrir dans Maps",
+  "launchError": "Impossible d'ouvrir l'application",
+  "liveQueueTitle": "État de la file en direct",
+  "inConsultation": "En consultation",
+  "waitingTile": "En attente",
+  "estimatedWait": "Attente estimée",
+  "estimatedArrival": "arrivée estimée {time}",
+  "@estimatedArrival": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nextTicketIssued": "Prochain numéro délivré",
+  "ticketNumberLabel": "Ticket #{number}",
+  "@ticketNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "averagePace": "Rythme moyen",
+  "pacePerPatient": "{pace} / patient",
+  "@pacePerPatient": {
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      }
+    }
+  },
+  "parentsNoticeTitle": "Avis aux parents",
+  "parentsNoticeBody": "Présentez-vous au guichet 10 minutes avant votre tour avec le carnet de santé.",
+  "oneTicketTitle": "Un seul ticket actif par cabinet",
+  "oneTicketBody": "Vous pourrez annuler ou céder votre place depuis « Mon ticket ».",
+  "takeTicketBtn": "Prendre un ticket (N° #{number})",
+  "@takeTicketBtn": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "freeNotice": "Gratuit • Notification SMS et push en direct",
+  "yourNumber": "Votre numéro : #{number}",
+  "@yourNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetQueueSummary": "{count} patients en attente • {eta}",
+  "@sheetQueueSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmBtn": "Confirmer",
+  "cancelBtn": "Annuler",
+  "qrInstruction": "Placez le QR code du cabinet dans le cadre",
+  "simulateScanBtn": "Simuler le scan",
+  "cameraUnavailable": "Caméra indisponible : utilisez « Simuler le scan »",
+  "unknownQr": "QR code non reconnu",
+  "myTicketTitle": "Mon Ticket",
+  "nowServing": "En consultation",
+  "yourPosition": "Votre position",
+  "remainingPatients": "Patients restants",
+  "leaveAt": "Départ conseillé",
+  "imComingBtn": "Je viens (Confirmer mon arrivée)",
+  "urgentTitle": "Votre tour approche !",
+  "arrivalConfirmedTitle": "Présence confirmée",
+  "profileTitle": "Mon profil",
+  "languageLabel": "Langue",
+  "frenchLang": "Français",
+  "arabicLang": "العربية",
+  "logoutBtn": "Se déconnecter",
+  "staffPortalTitle": "Espace Secrétariat",
+  "staffQueueTab": "File",
+  "staffStatsTab": "Statistiques",
+  "nextPatientBtn": "Patient suivant",
+  "absentBtn": "Absent",
+  "priorityBtn": "Priorité",
+  "walkInBtn": "Sans RDV",
+  "walkinBtn": "Sans RDV",
+  "walkinBadge": "Sans RDV",
+  "offlineModeLabel": "Mode hors-ligne",
+  "pendingSyncLabel": "Synchronisation en attente",
+  "syncNowBtn": "Synchroniser",
+  "pauseQueueBtn": "Pause",
+  "resumeQueueBtn": "Reprendre",
+  "exitStaffMode": "Quitter le mode secrétariat",
+  "waitingQueueTitle": "File d'attente",
+  "emptyQueueLabel": "Aucun patient en attente",
+  "noActivePatientLabel": "Aucun patient en consultation",
+  "patientNameLabel": "Nom du patient",
+  "specialtyLabel": "Spécialité",
+  "requiredFieldError": "Champ obligatoire",
+  "urgentPrioritySubtitle": "Passe en tête de file",
+  "dailyStatsTitle": "Statistiques du jour",
+  "servedPatientsKpi": "Patients traités",
+  "waitingPatientsKpi": "Patients en attente",
+  "walkInPatientsKpi": "Sans RDV",
+  "absentPatientsKpi": "Absents",
+  "hourlyFlowChartTitle": "Flux horaire"
+}

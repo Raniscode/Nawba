@@ -7,6 +7,9 @@ class AppColors {
   static const Color primary = Color(0xFF0D47C0);
   static const Color navy = Color(0xFF0B1F4B);
   static const Color bg = Color(0xFFF6F8FE);
+
+  /// Alias of [bg] (used by the staff screens).
+  static const Color background = bg;
   static const Color softBlue = Color(0xFFE8F0FF);
   static const Color teal = Color(0xFF12A594);
   static const Color tealSoft = Color(0xFFD9F5F0);

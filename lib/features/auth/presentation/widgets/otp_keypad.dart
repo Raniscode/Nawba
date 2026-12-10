@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// Numeric keypad (1-9, blank, 0, backspace) replacing the system keyboard.
 class OtpKeypad extends StatelessWidget {
@@ -8,10 +8,14 @@ class OtpKeypad extends StatelessWidget {
     super.key,
     required this.onDigit,
     required this.onBackspace,
+    this.eraseLabel = 'Effacer',
   });
 
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
+
+  /// Screen-reader label of the backspace key.
+  final String eraseLabel;
 
   static const _letters = {
     '2': 'ABC',
@@ -65,10 +69,10 @@ class OtpKeypad extends StatelessWidget {
           height: _keyHeight,
           child: Center(
             child: isBackspace
-                ? const Icon(
+                ? Icon(
                     Icons.backspace_outlined,
                     color: AppColors.navy,
-                    semanticLabel: 'Effacer',
+                    semanticLabel: eraseLabel,
                   )
                 : Column(
                     mainAxisSize: MainAxisSize.min,

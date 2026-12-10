@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// Row of [length] code boxes (max 46x56). The next box to fill is outlined.
 class OtpCodeBoxes extends StatelessWidget {

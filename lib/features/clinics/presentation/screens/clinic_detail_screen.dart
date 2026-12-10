@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/models/return_result.dart';
 import '../../../../core/router/routes.dart';
@@ -44,6 +46,38 @@ class ClinicDetailScreen extends StatelessWidget {
     }
     return res;
   }
+
+  /// Opens [uri] outside the app; shows a snackbar if nothing can handle it.
+  Future<void> _launch(BuildContext context, Uri uri) async {
+    final message = AppLocalizations.of(context)!.launchError;
+    var ok = false;
+    try {
+      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok && context.mounted) {
+      MySnackBar.show(context, ReturnResult(state: false, message: message));
+    }
+  }
+
+  Future<void> _openMaps(BuildContext context, Clinic clinic) => _launch(
+    context,
+    Uri.parse(
+      'https://www.google.com/maps/search/?api=1'
+      '&query=${clinic.latitude},${clinic.longitude}',
+    ),
+  );
+
+  Future<void> _call(BuildContext context, Clinic clinic) => _launch(
+    context,
+    Uri(scheme: 'tel', path: clinic.phone.replaceAll(' ', '')),
+  );
+
+  Future<void> _share(Clinic clinic) => Share.share(
+    '${clinic.name} (${clinic.specialty}) - ${clinic.address} | '
+    'File actuelle: ${clinic.waiting} patients (${clinic.eta})',
+  );
 
   Future<void> _openConfirmSheet(BuildContext screenContext, Clinic clinic) {
     final l10n = AppLocalizations.of(screenContext)!;
@@ -112,6 +146,7 @@ class ClinicDetailScreen extends StatelessWidget {
           children: [
             _Header(
               clinic: clinic,
+              onShare: () => _share(clinic),
               onBookmark: () => MySnackBar.show(
                 context,
                 ReturnResult(state: true, message: l10n.bookmarkSaved),
@@ -153,6 +188,28 @@ class ClinicDetailScreen extends StatelessWidget {
                         _InfoRow(
                           icon: Icons.location_on_outlined,
                           text: clinic.address,
+                          semanticHint: l10n.openMapsHint,
+                          onTap: () => _openMaps(context, clinic),
+                          trailing: const Icon(
+                            Icons.open_in_new,
+                            size: 18,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                        const Divider(height: 20, color: AppColors.border),
+                        _InfoRow(
+                          icon: Icons.phone_outlined,
+                          // Phone digits stay left-to-right in Arabic.
+                          text: '\u2066${clinic.phone}\u2069',
+                          trailing: IconButton(
+                            tooltip: l10n.callTooltip,
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _call(context, clinic),
+                            icon: const Icon(
+                              Icons.call,
+                              color: AppColors.primary,
+                            ),
+                          ),
                         ),
                         if (clinic.hours.isNotEmpty) ...[
                           const Divider(height: 20, color: AppColors.border),
@@ -390,14 +447,23 @@ class _RoundIcon extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.text});
+  const _InfoRow({
+    required this.icon,
+    required this.text,
+    this.onTap,
+    this.trailing,
+    this.semanticHint,
+  });
 
   final IconData icon;
   final String text;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  final String? semanticHint;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final row = Row(
       children: [
         Icon(icon, size: 20, color: AppColors.primary),
         const SizedBox(width: 10),
@@ -411,7 +477,18 @@ class _InfoRow extends StatelessWidget {
             ),
           ),
         ),
+        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
       ],
+    );
+    if (onTap == null) return row;
+    return Semantics(
+      button: true,
+      hint: semanticHint,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: row,
+      ),
     );
   }
 }

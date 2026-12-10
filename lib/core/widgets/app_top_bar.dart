@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../routes.dart';
+import '../../l10n/app_localizations.dart';
+import '../router/routes.dart';
 import '../theme/app_colors.dart';
 import 'app_logo.dart';
 
@@ -20,7 +21,7 @@ class AppTopBar extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 12, 10),
           decoration: const BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
@@ -44,7 +45,9 @@ class AppTopBar extends StatelessWidget {
               ),
               Semantics(
                 button: true,
-                label: 'Mon profil',
+                label:
+                    AppLocalizations.of(context)?.profileTooltip ??
+                    'Mon profil',
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => Navigator.pushNamed(context, Routes.profile),

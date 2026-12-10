@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/routes.dart';
-import '../../core/state/app_state.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/widgets/info_banner.dart';
-import '../../core/widgets/primary_button.dart';
-import '../../core/widgets/soft_card.dart';
-import '../ticket/ticket_service.dart';
-import 'clinic.dart';
-import 'clinic_mock.dart';
-import 'widgets/clinic_card.dart';
+import '../../../../core/models/return_result.dart';
+import '../../../../core/router/routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/my_progress_button.dart';
+import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/soft_card.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../home/logic/navigation_cubit.dart';
+import '../../../ticket/logic/ticket_cubit.dart';
+import '../../data/models/clinic.dart';
+import '../../data/models/clinic_mock.dart';
+import '../widgets/clinic_card.dart';
 
 /// Clinic details + live queue + "Prendre un ticket" (Stitch frame 4).
 /// Receives a [Clinic] as route argument (falls back to [ClinicMock.benali]).
@@ -20,20 +24,34 @@ class ClinicDetailScreen extends StatelessWidget {
   static const _pagePadding = 16.0;
   static const _gap = 14.0;
 
-  void _snack(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+  /// Takes the ticket through [TicketCubit], then shows "Mon ticket".
+  /// Uses [screenContext] (not the sheet's) so it stays valid while popping.
+  Future<ReturnResult> _takeTicket(
+    BuildContext screenContext,
+    Clinic clinic,
+  ) async {
+    final res = await screenContext.read<TicketCubit>().takeTicket(
+      clinicId: clinic.id,
+      clinicName: clinic.name,
+      specialty: clinic.specialty,
+    );
+    if (res.state && screenContext.mounted) {
+      MySnackBar.show(screenContext, res);
+      screenContext.read<NavigationCubit>().setTab(1);
+      Navigator.popUntil(screenContext, ModalRoute.withName(Routes.home));
+      // Already shown above: the sheet's button is gone by now.
+      return const ReturnResult(state: true, message: '');
+    }
+    return res;
   }
 
-  /// Confirmation sheet. [screenContext] stays valid after the sheet closes,
-  /// so the whole take-ticket chain runs with it, not with the sheet's.
   Future<void> _openConfirmSheet(BuildContext screenContext, Clinic clinic) {
+    final l10n = AppLocalizations.of(screenContext)!;
     return showModalBottomSheet<void>(
       context: screenContext,
       isScrollControlled: true,
       builder: (sheetContext) => Padding(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           20,
           4,
           20,
@@ -50,7 +68,7 @@ class ClinicDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Votre numéro : #${clinic.nextTicket}',
+              l10n.yourNumber(clinic.nextTicket),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 22,
@@ -60,31 +78,19 @@ class ClinicDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              '${clinic.waiting} patients en attente • ${clinic.eta}',
+              l10n.sheetQueueSummary(clinic.waiting, clinic.eta),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13, color: AppColors.muted),
             ),
             const SizedBox(height: 18),
-            PrimaryButton(
-              'Confirmer',
+            MyProgressButton(
+              label: l10n.confirmBtn,
               icon: Icons.check,
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                if (!screenContext.mounted) return;
-                screenContext.read<TicketService>().takeTicket(
-                  clinicName: clinic.name,
-                  specialty: clinic.specialty,
-                );
-                screenContext.read<AppState>().setTab(1);
-                Navigator.popUntil(
-                  screenContext,
-                  ModalRoute.withName(Routes.home),
-                );
-              },
+              onPressed: () => _takeTicket(screenContext, clinic),
             ),
             TextButton(
               onPressed: () => Navigator.pop(sheetContext),
-              child: const Text('Annuler'),
+              child: Text(l10n.cancelBtn),
             ),
           ],
         ),
@@ -94,6 +100,7 @@ class ClinicDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final args = ModalRoute.of(context)?.settings.arguments;
     final clinic = args is Clinic ? args : ClinicMock.benali;
     final paused = clinic.isPaused;
@@ -105,8 +112,10 @@ class ClinicDetailScreen extends StatelessWidget {
           children: [
             _Header(
               clinic: clinic,
-              onShare: () => _snack(context, 'Lien du cabinet copié'),
-              onBookmark: () => _snack(context, 'Cabinet ajouté aux favoris'),
+              onBookmark: () => MySnackBar.show(
+                context,
+                ReturnResult(state: true, message: l10n.bookmarkSaved),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(_pagePadding),
@@ -154,7 +163,7 @@ class ClinicDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'État de la file en direct',
+                    l10n.liveQueueTitle,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 10),
@@ -164,24 +173,25 @@ class ClinicDetailScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _StatTile(
-                            label: 'En consultation',
+                            label: l10n.inConsultation,
                             value: '#${clinic.nowServing}',
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: _StatTile(
-                            label: 'En attente',
+                            label: l10n.waitingTile,
                             value: '${clinic.waiting}',
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: _StatTile(
-                            label: 'Attente estimée',
+                            label: l10n.estimatedWait,
                             value: clinic.eta.replaceAll('~', ''),
-                            caption:
-                                'arrivée estimée ${clinic.estimatedArrival}',
+                            caption: l10n.estimatedArrival(
+                              clinic.estimatedArrival,
+                            ),
                             highlight: true,
                           ),
                         ),
@@ -197,29 +207,29 @@ class ClinicDetailScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         _KeyValue(
-                          label: 'Prochain numéro délivré',
-                          value: 'Ticket #${clinic.nextTicket}',
+                          label: l10n.nextTicketIssued,
+                          value: l10n.ticketNumberLabel(clinic.nextTicket),
                         ),
                         const Divider(height: 18, color: AppColors.border),
                         _KeyValue(
-                          label: 'Rythme moyen',
-                          value: '${clinic.pace} / patient',
+                          label: l10n.averagePace,
+                          value: l10n.pacePerPatient(clinic.pace),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: _gap),
-                  const InfoBanner(
+                  InfoBanner(
                     icon: Icons.child_friendly_outlined,
-                    title: 'Avis aux parents',
-                    body: 'Présentez-vous au guichet 10 minutes avant votre tour avec le carnet de santé.',
+                    title: l10n.parentsNoticeTitle,
+                    body: l10n.parentsNoticeBody,
                     tone: 'blue',
                   ),
                   const SizedBox(height: 10),
-                  const InfoBanner(
+                  InfoBanner(
                     icon: Icons.confirmation_number_outlined,
-                    title: 'Un seul ticket actif par cabinet',
-                    body: 'Vous pourrez annuler ou céder votre place depuis « Mon ticket ».',
+                    title: l10n.oneTicketTitle,
+                    body: l10n.oneTicketBody,
                     tone: 'amber',
                   ),
                 ],
@@ -230,7 +240,7 @@ class ClinicDetailScreen extends StatelessWidget {
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 10),
           decoration: const BoxDecoration(
             color: AppColors.surface,
             border: Border(top: BorderSide(color: AppColors.border)),
@@ -240,18 +250,18 @@ class ClinicDetailScreen extends StatelessWidget {
             children: [
               PrimaryButton(
                 paused
-                    ? 'File en pause'
-                    : 'Prendre un ticket (N° #${clinic.nextTicket})',
+                    ? l10n.queuePaused
+                    : l10n.takeTicketBtn(clinic.nextTicket),
                 icon: paused ? Icons.pause_circle_outline : null,
                 onPressed: paused
                     ? null
                     : () => _openConfirmSheet(context, clinic),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Gratuit • Notification SMS et push en direct',
+              Text(
+                l10n.freeNotice,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
               ),
             ],
           ),
@@ -262,26 +272,23 @@ class ClinicDetailScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.clinic,
-    required this.onShare,
-    required this.onBookmark,
-  });
+  const _Header({required this.clinic, required this.onBookmark, this.onShare});
 
   final Clinic clinic;
-  final VoidCallback onShare;
   final VoidCallback onBookmark;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final paused = clinic.isPaused;
     return Container(
       height: 190,
       width: double.infinity,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
           colors: [AppColors.primary, AppColors.navy],
         ),
       ),
@@ -296,36 +303,38 @@ class _Header extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.35),
               ),
             ),
-            Positioned(
-              left: 8,
+            PositionedDirectional(
+              start: 8,
               top: 4,
               child: _RoundIcon(
-                icon: Icons.arrow_back,
-                tooltip: 'Retour',
+                icon: const BackButtonIcon(),
+                tooltip: l10n.backTooltip,
                 onTap: () => Navigator.maybePop(context),
               ),
             ),
-            Positioned(
-              right: 8,
+            PositionedDirectional(
+              end: 8,
               top: 4,
               child: Row(
                 children: [
+                  if (onShare != null) ...[
+                    _RoundIcon(
+                      icon: const Icon(Icons.ios_share),
+                      tooltip: l10n.shareTooltip,
+                      onTap: onShare!,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   _RoundIcon(
-                    icon: Icons.ios_share,
-                    tooltip: 'Partager',
-                    onTap: onShare,
-                  ),
-                  const SizedBox(width: 8),
-                  _RoundIcon(
-                    icon: Icons.bookmark_border,
-                    tooltip: 'Enregistrer',
+                    icon: const Icon(Icons.bookmark_border),
+                    tooltip: l10n.bookmarkTooltip,
                     onTap: onBookmark,
                   ),
                 ],
               ),
             ),
-            Positioned(
-              left: 16,
+            PositionedDirectional(
+              start: 16,
               bottom: 14,
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -337,7 +346,7 @@ class _Header extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  paused ? 'File en pause' : 'Guichet Ouvert',
+                  paused ? l10n.queuePaused : l10n.counterOpen,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -360,7 +369,7 @@ class _RoundIcon extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String tooltip;
   final VoidCallback onTap;
 
@@ -372,7 +381,9 @@ class _RoundIcon extends StatelessWidget {
       child: IconButton(
         tooltip: tooltip,
         onPressed: onTap,
-        icon: Icon(icon, size: 20, color: AppColors.navy),
+        iconSize: 20,
+        color: AppColors.navy,
+        icon: icon,
       ),
     );
   }
@@ -439,7 +450,7 @@ class _StatTile extends StatelessWidget {
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
               value,
               style: TextStyle(

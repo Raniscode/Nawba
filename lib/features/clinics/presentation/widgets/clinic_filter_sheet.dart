@@ -1,39 +1,58 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../clinic_query.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/primary_button.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../logic/clinic_query.dart';
+import '../clinic_l10n.dart';
 
-/// Opens the filter sheet; resolves to the chosen filter, or null if dismissed.
-Future<ClinicFilter?> showClinicFilterSheet(
-  BuildContext context,
-  ClinicFilter initial,
-) {
-  return showModalBottomSheet<ClinicFilter>(
+/// Result of the filter sheet.
+class ClinicFilterChoice {
+  const ClinicFilterChoice({required this.onlyOpen, required this.sortBy});
+
+  final bool onlyOpen;
+
+  /// `ClinicSort.name`.
+  final String sortBy;
+}
+
+/// Opens the filter sheet; resolves to the chosen filters, or null if dismissed.
+Future<ClinicFilterChoice?> showClinicFilterSheet(
+  BuildContext context, {
+  required bool onlyOpen,
+  required String sortBy,
+}) {
+  return showModalBottomSheet<ClinicFilterChoice>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => ClinicFilterSheet(initial: initial),
+    builder: (_) => ClinicFilterSheet(onlyOpen: onlyOpen, sortBy: sortBy),
   );
 }
 
 /// Filter sheet content: "Ouvert maintenant" switch + sort choice chips.
 class ClinicFilterSheet extends StatefulWidget {
-  const ClinicFilterSheet({super.key, required this.initial});
+  const ClinicFilterSheet({
+    super.key,
+    required this.onlyOpen,
+    required this.sortBy,
+  });
 
-  final ClinicFilter initial;
+  final bool onlyOpen;
+  final String sortBy;
 
   @override
   State<ClinicFilterSheet> createState() => _ClinicFilterSheetState();
 }
 
 class _ClinicFilterSheetState extends State<ClinicFilterSheet> {
-  late bool _openNow = widget.initial.openNow;
-  late ClinicSort _sort = widget.initial.sort;
+  late bool _onlyOpen = widget.onlyOpen;
+  late ClinicSort _sort = ClinicSort.parse(widget.sortBy);
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         20,
         4,
         20,
@@ -48,36 +67,36 @@ class _ClinicFilterSheetState extends State<ClinicFilterSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'Filtrer',
+                    l10n.filterTitle,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
                 TextButton(
                   onPressed: () => setState(() {
-                    _openNow = false;
+                    _onlyOpen = false;
                     _sort = ClinicSort.nearest;
                   }),
-                  child: const Text('Réinitialiser'),
+                  child: Text(l10n.resetBtn),
                 ),
               ],
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Ouvert maintenant',
-                style: TextStyle(
+              title: Text(
+                l10n.openNowFilter,
+                style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   color: AppColors.navy,
                 ),
               ),
-              value: _openNow,
+              value: _onlyOpen,
               activeThumbColor: AppColors.primary,
-              onChanged: (v) => setState(() => _openNow = v),
+              onChanged: (v) => setState(() => _onlyOpen = v),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Trier par',
-              style: TextStyle(
+            Text(
+              l10n.sortByLabel,
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: AppColors.muted,
@@ -90,7 +109,7 @@ class _ClinicFilterSheetState extends State<ClinicFilterSheet> {
               children: [
                 for (final sort in ClinicSort.values)
                   ChoiceChip(
-                    label: Text(sort.label),
+                    label: Text(l10n.sortLabel(sort)),
                     selected: _sort == sort,
                     showCheckmark: false,
                     selectedColor: AppColors.primary,
@@ -113,10 +132,10 @@ class _ClinicFilterSheetState extends State<ClinicFilterSheet> {
             ),
             const SizedBox(height: 20),
             PrimaryButton(
-              'Appliquer',
+              l10n.applyBtn,
               onPressed: () => Navigator.pop(
                 context,
-                ClinicFilter(openNow: _openNow, sort: _sort),
+                ClinicFilterChoice(onlyOpen: _onlyOpen, sortBy: _sort.name),
               ),
             ),
           ],

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/routes.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/soft_card.dart';
-import '../../../core/widgets/status_chip.dart';
-import '../clinic.dart';
+import '../../../../core/router/routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/soft_card.dart';
+import '../../../../core/widgets/status_chip.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../data/models/clinic.dart';
 
 /// Clinic summary card of the clinics list.
 class ClinicCard extends StatelessWidget {
@@ -29,6 +30,7 @@ class ClinicCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final paused = clinic.isPaused;
     return SoftCard(
       padding: const EdgeInsets.all(14),
@@ -77,7 +79,7 @@ class ClinicCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               StatusChip(
-                clinic.status,
+                paused ? l10n.paused : l10n.openNow,
                 tone: paused ? 'amber' : 'teal',
                 icon: paused ? Icons.pause_circle_outline : null,
               ),
@@ -109,7 +111,10 @@ class ClinicCard extends StatelessWidget {
             const SizedBox(height: 10),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 10,
+                vertical: 8,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.amberSoft,
                 borderRadius: BorderRadius.circular(10),
@@ -143,14 +148,14 @@ class ClinicCard extends StatelessWidget {
                 child: _Metric(
                   icon: Icons.groups_outlined,
                   value: '${clinic.waiting}',
-                  label: 'en attente',
+                  sentence: l10n.waitingCount(clinic.waiting),
                 ),
               ),
               Expanded(
                 child: _Metric(
                   icon: Icons.timer_outlined,
                   value: clinic.eta,
-                  label: 'estimé',
+                  sentence: l10n.etaLabel(clinic.eta),
                 ),
               ),
             ],
@@ -162,7 +167,7 @@ class ClinicCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  paused ? clinic.updated : 'mis à jour ${clinic.updated}',
+                  paused ? clinic.updated : l10n.updatedLabel(clinic.updated),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -182,14 +187,16 @@ class ClinicCard extends StatelessWidget {
                   backgroundColor: AppColors.softBlue,
                   foregroundColor: AppColors.primary,
                   visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 14,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: const Text(
-                  "Voir file d'attente",
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                child: Text(
+                  l10n.viewQueueBtn,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -201,14 +208,28 @@ class ClinicCard extends StatelessWidget {
 }
 
 class _Metric extends StatelessWidget {
-  const _Metric({required this.icon, required this.value, required this.label});
+  const _Metric({
+    required this.icon,
+    required this.value,
+    required this.sentence,
+  });
 
   final IconData icon;
+
+  /// Bolded part of [sentence], e.g. `4` in `4 en attente`.
   final String value;
-  final String label;
+  final String sentence;
 
   @override
   Widget build(BuildContext context) {
+    final at = sentence.indexOf(value);
+    final before = at < 0 ? '' : sentence.substring(0, at);
+    final after = at < 0 ? sentence : sentence.substring(at + value.length);
+    const muted = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w400,
+      color: AppColors.muted,
+    );
     return Row(
       children: [
         Icon(icon, size: 18, color: AppColors.primary),
@@ -216,21 +237,18 @@ class _Metric extends StatelessWidget {
         Flexible(
           child: Text.rich(
             TextSpan(
-              text: value,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: AppColors.navy,
-              ),
               children: [
-                TextSpan(
-                  text: ' $label',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.muted,
+                TextSpan(text: before, style: muted),
+                if (at >= 0)
+                  TextSpan(
+                    text: value,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.navy,
+                    ),
                   ),
-                ),
+                TextSpan(text: after, style: muted),
               ],
             ),
             maxLines: 1,

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../core/routes.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/widgets/primary_button.dart';
-import 'clinic_mock.dart';
+import '../../../../core/router/routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/primary_button.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../data/models/clinic_mock.dart';
 
 /// Simulated QR scan (no camera). "Simuler le scan" waits 1.5 s, then opens
 /// the Benali clinic detail, replacing this screen.
@@ -33,15 +34,16 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.scanBg,
       body: SafeArea(
         child: Column(
           children: [
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: IconButton(
-                tooltip: 'Fermer',
+                tooltip: l10n.closeTooltip,
                 onPressed: () => Navigator.maybePop(context),
                 icon: const Icon(Icons.close, color: Colors.white),
               ),
@@ -55,10 +57,10 @@ class _QrScanScreenState extends State<QrScanScreen> {
                     children: [
                       const _ScanFrame(),
                       const SizedBox(height: 24),
-                      const Text(
-                        'Placez le QR code du cabinet dans le cadre',
+                      Text(
+                        l10n.qrInstruction,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -70,7 +72,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 24),
               child: scanning
                   ? const SizedBox(
                       height: 52,
@@ -79,7 +81,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                       ),
                     )
                   : PrimaryButton(
-                      'Simuler le scan',
+                      l10n.simulateScanBtn,
                       icon: Icons.qr_code_scanner,
                       onPressed: _simulateScan,
                     ),

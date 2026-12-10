@@ -1,30 +1,22 @@
-import 'clinic.dart';
+import '../data/models/clinic.dart';
 
-/// Sort orders offered by the filter sheet.
+/// Sort orders of the filter sheet (`ClinicSort.x.name` is the cubit's sortBy).
 enum ClinicSort {
-  nearest('Plus proche'),
-  leastWait('Moins d\'attente'),
-  topRated('Mieux noté');
+  nearest,
+  leastWait,
+  topRated;
 
-  const ClinicSort(this.label);
-  final String label;
+  static ClinicSort parse(String value) => ClinicSort.values.firstWhere(
+    (s) => s.name == value,
+    orElse: () => ClinicSort.nearest,
+  );
 }
 
-/// Values chosen in the filter sheet.
-class ClinicFilter {
-  const ClinicFilter({this.openNow = false, this.sort = ClinicSort.nearest});
-
-  final bool openNow;
-  final ClinicSort sort;
-
-  /// True when it differs from the default (drives the indicator dot).
-  bool get isActive => openNow || sort != ClinicSort.nearest;
-}
-
-/// Pure search / filter helpers for the clinics list.
+/// Pure search / filter / sort helpers (no Flutter, easy to unit test).
 class ClinicQuery {
   ClinicQuery._();
 
+  /// Category values stored on clinics ("Tous" = no category filter).
   static const allCategories = 'Tous';
   static const categories = [
     allCategories,
@@ -45,21 +37,22 @@ class ClinicQuery {
 
   /// Lower-case, accent-free, trimmed text ("Pédiatrie" -> "pediatrie").
   static String normalize(String text) {
-    final lower = text.toLowerCase().trim();
     final buffer = StringBuffer();
-    for (final rune in lower.runes) {
+    for (final rune in text.toLowerCase().trim().runes) {
       final char = String.fromCharCode(rune);
       buffer.write(_accents[char] ?? char);
     }
     return buffer.toString();
   }
 
-  /// Name or specialty contains [query], and the category matches [chip].
-  static List<Clinic> filter(
+  /// Name or specialty contains [query] (accent-insensitive), the category
+  /// matches, paused clinics are hidden when [onlyOpen], then sorted.
+  static List<Clinic> apply(
     List<Clinic> clinics, {
     String query = '',
-    String chip = allCategories,
-    ClinicFilter filter = const ClinicFilter(),
+    String category = allCategories,
+    bool onlyOpen = false,
+    ClinicSort sort = ClinicSort.nearest,
   }) {
     final q = normalize(query);
     final result = clinics.where((c) {
@@ -67,11 +60,12 @@ class ClinicQuery {
           q.isEmpty ||
           normalize(c.name).contains(q) ||
           normalize(c.specialty).contains(q);
-      final matchesChip = chip == allCategories || c.category == chip;
-      final matchesOpen = !filter.openNow || !c.isPaused;
-      return matchesText && matchesChip && matchesOpen;
+      final matchesCategory =
+          category == allCategories || c.category == category;
+      final matchesOpen = !onlyOpen || !c.isPaused;
+      return matchesText && matchesCategory && matchesOpen;
     }).toList();
-    switch (filter.sort) {
+    switch (sort) {
       case ClinicSort.nearest:
         result.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
       case ClinicSort.leastWait:

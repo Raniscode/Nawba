@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../data/data/models/staff_models.dart';
+import '../data/models/staff_models.dart';
 
 class StaffQueueState extends Equatable {
   final String clinicId;

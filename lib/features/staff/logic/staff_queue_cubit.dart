@@ -1,10 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-
-import '../../../core/models/return_result.dart';
-import '../../../core/services/preferences_service.dart';
-import '../data/data/models/staff_models.dart';
-import '../data/data/repositories/staff_queue_repo.dart';
+import '../../../../core/models/return_result.dart';
+import '../../../../core/services/preferences_service.dart';
+import '../data/models/staff_models.dart';
+import '../data/repositories/staff_queue_repo.dart';
 import 'staff_queue_state.dart';
 
 class StaffQueueCubit extends Cubit<StaffQueueState> {

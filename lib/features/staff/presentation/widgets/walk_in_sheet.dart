@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-
-import '../../../core/models/return_result.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/my_progress_button.dart';
-import '../../data/logic/staff_queue_cubit.dart';
+import '../../../../core/models/return_result.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/my_progress_button.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../logic/staff_queue_cubit.dart';
 
 class WalkInSheet extends StatefulWidget {
   const WalkInSheet({super.key});

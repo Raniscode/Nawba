@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-
-import '../../../core/router/routes.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../data/logic/staff_queue_cubit.dart';
+import '../../../../core/router/routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../logic/staff_queue_cubit.dart';
 import '../../logic/staff_queue_state.dart';
 import 'queue_dashboard_screen.dart';
 import 'statistics_screen.dart';

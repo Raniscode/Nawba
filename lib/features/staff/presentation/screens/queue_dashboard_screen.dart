@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-
-import '../../../core/models/return_result.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/my_progress_button.dart';
-import '../../../core/widgets/my_snack_bar.dart';
-import '../../../core/widgets/soft_card.dart';
-import '../../data/data/models/staff_models.dart';
-import '../../data/logic/staff_queue_cubit.dart';
+import '../../../../core/models/return_result.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/my_progress_button.dart';
+import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/soft_card.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../data/models/staff_models.dart';
+import '../../logic/staff_queue_cubit.dart';
 import '../../logic/staff_queue_state.dart';
 import '../widgets/walk_in_sheet.dart';
 
